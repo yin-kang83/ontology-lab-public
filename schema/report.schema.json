@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ontology-lab/report.schema.json",
+  "title": "report (T-box, REPORT-SPEC v1 minimal subset)",
+  "description": "合成实验报告最小子集：AI 标识/判定/免责/复核队列/引用。仅结构约束，不含具体报告数据。",
+  "x-schema-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_id",
+    "ontology_version",
+    "ai_generated",
+    "verdict",
+    "disclaimer",
+    "review_queue",
+    "references",
+    "synthetic"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "report-spec-v1-min"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{16,64}$"
+    },
+    "ontology_version": {
+      "type": "string",
+      "pattern": "^onto-[0-9]{4}\\.[0-9]{2}$"
+    },
+    "ai_generated": {
+      "type": "object",
+      "required": [
+        "is_ai_generated",
+        "marker"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "is_ai_generated": {
+          "type": "boolean"
+        },
+        "marker": {
+          "type": "string",
+          "minLength": 5
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": [
+        "step_level",
+        "item_level",
+        "report_level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "step_level": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "item_level": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "report_level": {
+          "type": "object"
+        }
+      }
+    },
+    "disclaimer": {
+      "type": "object",
+      "required": [
+        "not_professional_opinion",
+        "ai_disclosure"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "not_professional_opinion": {
+          "type": "string",
+          "minLength": 5
+        },
+        "ai_disclosure": {
+          "type": "boolean"
+        }
+      }
+    },
+    "review_queue": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "references": {
+      "type": "object",
+      "required": [
+        "laws",
+        "knowledge_points",
+        "corpus"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "laws": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "knowledge_points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "corpus": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "synthetic": {
+      "const": true
+    },
+    "ontology_ref": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    }
+  }
+}
