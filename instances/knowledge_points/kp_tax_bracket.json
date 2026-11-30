@@ -1,0 +1,18 @@
+{
+  "id": "demo.tax.kp.bracket_tax",
+  "namespace": "demo.tax",
+  "ontology_version": "onto-2026.11",
+  "stage": "K16",
+  "domain": "tax",
+  "concept_definition": "分级累进计算是把应税金额分段按各段税率计算再求和的概念（合成示例，仅结构演示）。",
+  "prerequisites": [],
+  "laws": [
+    "demo.tax.law.bracket_tax"
+  ],
+  "version": "1.0.0",
+  "synthetic": true,
+  "ontology_ref": {
+    "id": "knowledge_point",
+    "version": "1.0.0"
+  }
+}
