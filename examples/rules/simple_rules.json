@@ -1,0 +1,94 @@
+{
+  "_meta": {
+    "purpose": "Watchdog 演示的 T-box 规则（同构 schema/domain_law.schema.json）",
+    "warning": "简化教学示例；非生产；不构成税务/会计/法律意见；规则数值与口径均为演示占位。",
+    "disclaimer": "示例规则明显简化，不得用于真实业务判断；不宣称标准符合性。"
+  },
+  "rules": [
+    {
+      "law_id": "demo.tax.law.simplified_vat",
+      "namespace": "demo.tax",
+      "ontology_version": "onto-2026.11",
+      "formula": "vat_payable = max(0, sales * vat_rate - input_credit)",
+      "params": [
+        {"name": "sales", "type": "number", "unit": "currency", "required": true},
+        {"name": "vat_rate", "type": "number", "unit": "ratio", "required": true},
+        {"name": "input_credit", "type": "number", "unit": "currency", "required": true}
+      ],
+      "evidence_level": "A",
+      "conditions": ["简化示例：假设单一税率", "sales/input_credit >= 0"],
+      "citations": [
+        {"title": "ontology-lab 简化教学示例（非真实税法条文）", "issuer": "ontology-lab experiment",
+         "url": "https://example.invalid/ontology-lab/watchdog/vat"}
+      ],
+      "synthetic": true,
+      "notes": "简化教学示例；非生产；不构成税务意见。"
+    },
+    {
+      "law_id": "demo.finance.law.simplified_depreciation",
+      "namespace": "demo.finance",
+      "ontology_version": "onto-2026.11",
+      "formula": "annual_depreciation = (cost - salvage) / useful_life",
+      "params": [
+        {"name": "cost", "type": "number", "unit": "currency", "required": true},
+        {"name": "salvage", "type": "number", "unit": "currency", "required": true},
+        {"name": "useful_life", "type": "number", "unit": "years", "required": true}
+      ],
+      "evidence_level": "B",
+      "conditions": ["直线法；useful_life > 0"],
+      "citations": [
+        {"title": "ontology-lab 简化教学示例（非真实会计准则条文）", "issuer": "ontology-lab experiment",
+         "url": "https://example.invalid/ontology-lab/watchdog/depreciation"}
+      ],
+      "synthetic": true,
+      "notes": "简化教学示例；非生产；不构成会计意见。"
+    },
+    {
+      "law_id": "demo.tax.law.simplified_tolerance",
+      "namespace": "demo.tax",
+      "ontology_version": "onto-2026.11",
+      "formula": "tax_estimate = income * estimated_rate",
+      "params": [
+        {"name": "income", "type": "number", "unit": "currency", "required": true},
+        {"name": "estimated_rate", "type": "number", "unit": "ratio", "required": true}
+      ],
+      "evidence_level": "C",
+      "conditions": ["仅容差比较；需显式 tolerance"],
+      "citations": [
+        {"title": "ontology-lab 简化教学示例（容差演示）", "issuer": "ontology-lab experiment",
+         "url": "https://example.invalid/ontology-lab/watchdog/tolerance"}
+      ],
+      "synthetic": true,
+      "notes": "简化教学示例；C 级仅容差比较；非生产。"
+    },
+    {
+      "law_id": "demo.tax.law.unknown_boundary",
+      "namespace": "demo.tax",
+      "ontology_version": "onto-2026.11",
+      "formula": "policy_applicability = unknown",
+      "params": [
+        {"name": "business_type", "type": "string", "unit": "text", "required": true}
+      ],
+      "evidence_level": "unknown",
+      "conditions": ["政策适用性不在本示例层判断"],
+      "citations": [
+        {"title": "ontology-lab 简化教学示例（unknown 边界）", "issuer": "ontology-lab experiment",
+         "url": "https://example.invalid/ontology-lab/watchdog/unknown"}
+      ],
+      "synthetic": true,
+      "notes": "简化教学示例；unknown 必须走 REVIEW，不得静默 ALLOW/BLOCK。"
+    },
+    {
+      "law_id": "demo.tax.law.invalid_example",
+      "namespace": "demo.tax",
+      "ontology_version": "onto-2026.11",
+      "formula": "",
+      "params": [],
+      "evidence_level": "A",
+      "conditions": [],
+      "citations": [],
+      "synthetic": true,
+      "notes": "故意非法示例（缺必填字段/参数），用于 BLOCK 演示；不得用于生产。"
+    }
+  ]
+}
