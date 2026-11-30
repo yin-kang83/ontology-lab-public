@@ -1,0 +1,16 @@
+{
+  "id": "demo.math.kp.compound_interest",
+  "namespace": "demo.math",
+  "ontology_version": "onto-2026.11",
+  "stage": "K12",
+  "domain": "math",
+  "concept_definition": "复利是按本金与已累计利息共同计息的概念（合成示例说明）。",
+  "prerequisites": [],
+  "laws": [],
+  "version": "1.0.0",
+  "synthetic": true,
+  "ontology_ref": {
+    "id": "knowledge_point",
+    "version": "1.0.0"
+  }
+}
