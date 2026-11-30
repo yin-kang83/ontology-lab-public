@@ -1,0 +1,56 @@
+{
+  "law_id": "demo.finance.law.wacc",
+  "namespace": "demo.finance",
+  "ontology_version": "onto-2026.11",
+  "formula": "wacc = equity_weight * cost_of_equity + debt_weight * cost_of_debt * (1 - tax_rate)",
+  "params": [
+    {
+      "name": "equity_weight",
+      "type": "number",
+      "unit": "ratio",
+      "required": true
+    },
+    {
+      "name": "debt_weight",
+      "type": "number",
+      "unit": "ratio",
+      "required": true
+    },
+    {
+      "name": "cost_of_equity",
+      "type": "number",
+      "unit": "ratio",
+      "required": true
+    },
+    {
+      "name": "cost_of_debt",
+      "type": "number",
+      "unit": "ratio",
+      "required": true
+    },
+    {
+      "name": "tax_rate",
+      "type": "number",
+      "unit": "ratio",
+      "required": true
+    }
+  ],
+  "evidence_level": "B",
+  "conditions": [
+    "equity_weight + debt_weight = 1",
+    "0 <= tax_rate <= 1"
+  ],
+  "citations": [
+    {
+      "title": "ontology-lab 合成示例（非标准/非教材）",
+      "issuer": "ontology-lab experiment",
+      "url": "https://example.invalid/synthetic/wacc"
+    }
+  ],
+  "synthetic": true,
+  "notes": "合成实验数据：仅用于结构/校验实验。",
+  "ontology_ref": {
+    "id": "domain_law",
+    "version": "1.0.0"
+  }
+}
