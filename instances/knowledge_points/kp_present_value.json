@@ -1,0 +1,16 @@
+{
+  "id": "demo.finance.kp.present_value",
+  "namespace": "demo.finance",
+  "ontology_version": "onto-2026.11",
+  "stage": "K16",
+  "domain": "finance",
+  "concept_definition": "现值是把未来现金流按折现率折算到当前时点的概念（合成示例说明）。",
+  "prerequisites": [],
+  "laws": [],
+  "version": "1.0.0",
+  "synthetic": true,
+  "ontology_ref": {
+    "id": "knowledge_point",
+    "version": "1.0.0"
+  }
+}
