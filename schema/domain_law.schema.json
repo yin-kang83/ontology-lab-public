@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ontology-lab/domain_law.schema.json",
+  "title": "domain_law (T-box)",
+  "description": "领域法则（合成实验用）。T-box 只定义结构与约束，不含具体法则数值/实例。",
+  "x-schema-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "law_id",
+    "namespace",
+    "ontology_version",
+    "formula",
+    "params",
+    "evidence_level",
+    "conditions",
+    "citations",
+    "synthetic"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "law_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9_]+)+$"
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9_]+)*$"
+    },
+    "ontology_version": {
+      "type": "string",
+      "pattern": "^onto-[0-9]{4}\\.[0-9]{2}$"
+    },
+    "formula": {
+      "type": "string",
+      "minLength": 3
+    },
+    "params": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "unit",
+          "required"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "type": {
+            "enum": [
+              "number",
+              "string",
+              "boolean",
+              "list"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "evidence_level": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "unknown"
+      ]
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "issuer",
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "effective_from": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "synthetic": {
+      "const": true
+    },
+    "notes": {
+      "type": "string"
+    },
+    "ontology_ref": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    }
+  }
+}
