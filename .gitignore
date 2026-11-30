@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+var/
+scratch/
+*.log
+
+experiments/clean/
+experiments/defects/
+experiments/defects_fixed/
+experiments/recall/
+experiments/root/
+experiments/dbg_*/
+examples/out/
+experiments/baseline_flat/
