@@ -1,0 +1,20 @@
+{
+  "id": "demo.finance.kp.wacc",
+  "namespace": "demo.finance",
+  "ontology_version": "onto-2026.11",
+  "stage": "K16",
+  "domain": "finance",
+  "concept_definition": "WACC 是加权平均资本成本：按资本结构权重对股权与债务成本加权的概念（合成示例）。",
+  "prerequisites": [
+    "demo.finance.kp.depreciation"
+  ],
+  "laws": [
+    "demo.finance.law.wacc"
+  ],
+  "version": "1.0.0",
+  "synthetic": true,
+  "ontology_ref": {
+    "id": "knowledge_point",
+    "version": "1.0.0"
+  }
+}
