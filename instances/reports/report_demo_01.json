@@ -1,0 +1,45 @@
+{
+  "schema_version": "report-spec-v1-min",
+  "report_id": "sha256:0123456789abcdef",
+  "ontology_version": "onto-2026.11",
+  "ai_generated": {
+    "is_ai_generated": true,
+    "marker": "本报告为 ontology-lab 合成实验样例（AI 辅助生成标识示例）"
+  },
+  "verdict": {
+    "step_level": [],
+    "item_level": [
+      {
+        "item_id": "demo.finance.kp.depreciation",
+        "conclusion": "PASS",
+        "note": "合成示例"
+      }
+    ],
+    "report_level": {
+      "counts": {
+        "PASS": 1
+      }
+    }
+  },
+  "disclaimer": {
+    "not_professional_opinion": "不构成会计/税务/法律/投资等任何专业意见（合成示例）。",
+    "ai_disclosure": true
+  },
+  "review_queue": [],
+  "references": {
+    "laws": [
+      "demo.finance.law.depreciation"
+    ],
+    "knowledge_points": [
+      "demo.finance.kp.depreciation"
+    ],
+    "corpus": [
+      "corpus.synthetic.notes01"
+    ]
+  },
+  "synthetic": true,
+  "ontology_ref": {
+    "id": "report",
+    "version": "1.0.0"
+  }
+}
