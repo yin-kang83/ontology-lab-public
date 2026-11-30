@@ -1,0 +1,14 @@
+{
+  "id": "corpus.synthetic.notes02",
+  "namespace": "demo.math",
+  "ontology_version": "onto-2026.11",
+  "source_status": "self_authored_synthetic",
+  "license": "CC-BY-4.0",
+  "difficulty": "中",
+  "note": "合成语料元数据占位：仅 id/来源/license/难度，无题干/正文。",
+  "synthetic": true,
+  "ontology_ref": {
+    "id": "corpus",
+    "version": "1.0.0"
+  }
+}
