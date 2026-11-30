@@ -1,0 +1,44 @@
+{
+  "law_id": "demo.finance.law.depreciation",
+  "namespace": "demo.finance",
+  "ontology_version": "onto-2026.11",
+  "formula": "annual_depreciation = (cost - salvage) / useful_life",
+  "params": [
+    {
+      "name": "cost",
+      "type": "number",
+      "unit": "currency",
+      "required": true
+    },
+    {
+      "name": "salvage",
+      "type": "number",
+      "unit": "currency",
+      "required": true
+    },
+    {
+      "name": "useful_life",
+      "type": "number",
+      "unit": "years",
+      "required": true
+    }
+  ],
+  "evidence_level": "B",
+  "conditions": [
+    "直线折旧法",
+    "useful_life > 0"
+  ],
+  "citations": [
+    {
+      "title": "ontology-lab 合成示例（非标准/非教材）",
+      "issuer": "ontology-lab experiment",
+      "url": "https://example.invalid/synthetic/depreciation"
+    }
+  ],
+  "synthetic": true,
+  "notes": "合成实验数据：仅用于结构/校验实验，不含教材或真题正文。",
+  "ontology_ref": {
+    "id": "domain_law",
+    "version": "1.0.0"
+  }
+}
