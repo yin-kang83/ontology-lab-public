@@ -1,0 +1,7752 @@
+{
+ "snapshot_version": "1",
+ "created": "2026-11-15T20:59:08.297362+00:00",
+ "source": "math-gate (+tax-domain) public definitions / metadata; synthetic migration experiment only",
+ "note": "仅含法则定义字段、知识点名称/节点、语料 id/license/难度、20 条自研题查询（自研 CC-BY-4.0）；无教材/真题正文/客户数据。",
+ "six_domain_laws": [
+  {
+   "law_id": "accounting.depreciation.straight_line",
+   "domain": "accounting",
+   "title": "直线折旧法：年折旧额",
+   "formula": "年折旧额 = (原值 − 预计净残值) / 预计使用年限",
+   "expression": "(cost - salvage) / useful_life",
+   "inputs": [
+    {
+     "name": "cost",
+     "meaning": "原值（入账成本）",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "salvage",
+     "meaning": "预计净残值",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "useful_life",
+     "meaning": "预计使用年限（正整数）",
+     "kind": "periods",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "原值 ≥ 0",
+    "0 ≤ 残值 ≤ 原值",
+    "使用年限为正整数"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《企业会计准则第 4 号——固定资产》直线法折旧",
+    "IAS 16 Property, Plant and Equipment（折旧方法）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "accounting.amortized_cost.recursion",
+   "domain": "accounting",
+   "title": "摊余成本递推（实际利率法）",
+   "formula": "C_k = C_{k−1} + C_{k−1}×i − 还款",
+   "expression": "C_k = C_{k-1}*(1+i) - payment",
+   "inputs": [
+    {
+     "name": "initial_carrying_amount",
+     "meaning": "期初摊余成本 C_0",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "effective_rate",
+     "meaning": "实际利率 i（小数）",
+     "kind": "rate",
+     "required": true
+    },
+    {
+     "name": "payment",
+     "meaning": "每期还款额",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "periods",
+     "meaning": "期数 k（正整数）",
+     "kind": "periods",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "C_0、还款额 ≥ 0",
+    "i ≥ 0",
+    "k 为正整数且 ≤ 100"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《企业会计准则第 22 号——金融工具确认和计量》实际利率法/摊余成本",
+    "IFRS 9 Financial Instruments（amortised cost）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "accounting.effective_interest.present_value",
+   "domain": "accounting",
+   "title": "实际利率法：现金流折现现值",
+   "formula": "PV = Σ CF_k / (1 + i)^(t_k)",
+   "expression": "sum(CF_k / (1 + i) ** t_k)",
+   "inputs": [
+    {
+     "name": "cashflows",
+     "meaning": "现金流 [[期数, 金额], ...]",
+     "kind": "cashflows",
+     "required": true
+    },
+    {
+     "name": "rate",
+     "meaning": "实际利率 i（小数）",
+     "kind": "rate",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "i > −1",
+    "现金流期数为正整数"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《企业会计准则第 22 号——金融工具确认和计量》",
+    "IFRS 9 Financial Instruments（present value）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "finance.capital_budgeting.npv",
+   "domain": "finance",
+   "title": "净现值（NPV）",
+   "formula": "NPV = Σ CF_t/(1+r)^t − I0",
+   "expression": "sum(CF_t / (1 + r) ** t) - I0",
+   "inputs": [
+    {
+     "name": "initial_investment",
+     "meaning": "初始投资 I0",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "cashflows",
+     "meaning": "未来现金流 [[期数, 金额], ...]",
+     "kind": "cashflows",
+     "required": true
+    },
+    {
+     "name": "rate",
+     "meaning": "折现率 r（小数）",
+     "kind": "rate",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "I0 > 0",
+    "r > −1",
+    "现金流期数为正整数"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "Brealey, Myers & Allen, Principles of Corporate Finance, 13e, Ch.5",
+    "Ross, Westerfield & Jordan, Fundamentals of Corporate Finance, Ch.9"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "finance.capital_budgeting.irr",
+   "domain": "finance",
+   "title": "内部收益率（IRR，数值反解）",
+   "formula": "求 i 使 NPV(i) = Σ CF_t/(1+i)^t − I0 = 0",
+   "expression": "solve_i(sum(CF_t / (1 + i) ** t) - I0 = 0)",
+   "inputs": [
+    {
+     "name": "initial_investment",
+     "meaning": "初始投资 I0",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "cashflows",
+     "meaning": "未来现金流 [[期数, 金额], ...]（金额非负）",
+     "kind": "cashflows",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "I0 > 0",
+    "现金流非负且至少一项 > 0",
+    "存在唯一 i > −1"
+   ],
+   "evidence_cap": "C",
+   "citations": [
+    "Brealey, Myers & Allen, Principles of Corporate Finance, 13e, Ch.6（IRR）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "finance.bond.macaulay_duration",
+   "domain": "finance",
+   "title": "债券 Macaulay 久期",
+   "formula": "D = Σ t·CF_t/(1+y)^t ÷ Σ CF_t/(1+y)^t",
+   "expression": "sum(t*CF_t / (1 + y) ** t) / sum(CF_t / (1 + y) ** t)",
+   "inputs": [
+    {
+     "name": "face_value",
+     "meaning": "债券面值",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "coupon_rate",
+     "meaning": "票面利率（年，小数）",
+     "kind": "rate",
+     "required": true
+    },
+    {
+     "name": "yield_rate",
+     "meaning": "到期收益率 y（年，小数）",
+     "kind": "rate",
+     "required": true
+    },
+    {
+     "name": "years",
+     "meaning": "剩余年限（正整数）",
+     "kind": "periods",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "面值 > 0",
+    "票面利率 ≥ 0",
+    "y > −1",
+    "年限为正整数"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "Hull, Options, Futures, and Other Derivatives, 10e, Ch.4（久期）",
+    "Fabozzi, Bond Markets, Analysis and Strategies, Ch.4"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "economics.supply_demand.linear_equilibrium",
+   "domain": "economics",
+   "title": "线性供需均衡",
+   "formula": "P* = (a − c)/(b + d)；Q* = a − b·P*（Qd=a−bP, Qs=c+dP）",
+   "expression": "P* = (a - c) / (b + d); Q* = a - b*P*",
+   "inputs": [
+    {
+     "name": "demand_intercept",
+     "meaning": "需求截距 a",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "demand_slope",
+     "meaning": "需求斜率 b>0",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "supply_intercept",
+     "meaning": "供给截距 c",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "supply_slope",
+     "meaning": "供给斜率 d>0",
+     "kind": "number",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "b > 0（需求向下倾斜）",
+    "d > 0（供给向上倾斜）",
+    "Q* ≥ 0"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "Varian, Intermediate Microeconomics, 9e, Ch.1（市场均衡）",
+    "Mas-Colell, Whinston & Green, Microeconomic Theory, Ch.3"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "economics.elasticity.price",
+   "domain": "economics",
+   "title": "线性需求的价格点弹性",
+   "formula": "E = (dQ/dP)·(P/Q) = −b·P/(a − bP)",
+   "expression": "E = -b * P / (a - b*P)",
+   "inputs": [
+    {
+     "name": "demand_intercept",
+     "meaning": "需求截距 a",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "demand_slope",
+     "meaning": "需求斜率 b>0",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "price",
+     "meaning": "价格 P ≥ 0",
+     "kind": "number",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "b > 0",
+    "P ≥ 0",
+    "该价格下 Q > 0"
+   ],
+   "evidence_cap": "B",
+   "citations": [
+    "Varian, Intermediate Microeconomics, 9e, Ch.15（需求弹性）",
+    "Mas-Colell, Whinston & Green, Microeconomic Theory, Ch.3"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "statistics.regression.simple_linear_normal_equations",
+   "domain": "statistics",
+   "title": "一元线性回归正规方程（OLS 系数）",
+   "formula": "b = (nΣxy − ΣxΣy)/(nΣx² − (Σx)²)；a = ȳ − b·x̄",
+   "expression": "b = (n*sum(x*y) - sum(x)*sum(y)) / (n*sum(x^2) - sum(x)^2); a = mean(y) - b*mean(x)",
+   "inputs": [
+    {
+     "name": "x_values",
+     "meaning": "自变量样本 x",
+     "kind": "numbers",
+     "required": true
+    },
+    {
+     "name": "y_values",
+     "meaning": "因变量样本 y",
+     "kind": "numbers",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "样本量 ≥ 2",
+    "len(x)=len(y)",
+    "Sxx = nΣx² − (Σx)² ≠ 0（x 有变异）"
+   ],
+   "evidence_cap": "B",
+   "citations": [
+    "Wooldridge, Introductory Econometrics, 7e, Ch.2（OLS 正规方程）",
+    "Casella & Berger, Statistical Inference, 2e, Ch.12（线性回归）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "statistics.confidence_interval.mean",
+   "domain": "statistics",
+   "title": "总体均值置信区间（大样本/已知临界值）",
+   "formula": "CI = x̄ ± z·(s/√n)",
+   "expression": "[mean - z*s/sqrt(n), mean + z*s/sqrt(n)]",
+   "inputs": [
+    {
+     "name": "sample_mean",
+     "meaning": "样本均值 x̄",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "sample_std",
+     "meaning": "样本标准差 s",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "sample_size",
+     "meaning": "样本量 n（正整数）",
+     "kind": "periods",
+     "required": true
+    },
+    {
+     "name": "critical_value",
+     "meaning": "临界值 z（如 1.96）",
+     "kind": "number",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "s ≥ 0",
+    "n ≥ 2",
+    "临界值 > 0",
+    "大样本/正态近似假设（法则自身条件）"
+   ],
+   "evidence_cap": "C",
+   "citations": [
+    "Casella & Berger, Statistical Inference, 2e, Ch.9（置信区间）",
+    "Wooldridge, Introductory Econometrics, 7e, Ch.4（区间估计）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "statistics.confidence_interval.coverage",
+   "domain": "statistics",
+   "title": "置信区间覆盖率断言（随机性，不验证）",
+   "formula": "P(μ ∈ CI) = 1 − α（覆盖概率，涉及随机样本）",
+   "expression": "coverage_probability = 1 - alpha",
+   "inputs": [
+    {
+     "name": "confidence",
+     "meaning": "置信水平 1−α（(0,1)）",
+     "kind": "number",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "0 < 1−α < 1",
+    "需抽样分布假设（本层不假设）"
+   ],
+   "evidence_cap": "unknown",
+   "citations": [
+    "Casella & Berger, Statistical Inference, 2e, Ch.9（覆盖率/随机性）"
+   ],
+   "stochastic": true,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "information.entropy.shannon",
+   "domain": "information",
+   "title": "香农熵（数值）",
+   "formula": "H = −Σ p_i·log2(p_i)（bits）",
+   "expression": "H = -sum(p * log2(p) for p > 0)",
+   "inputs": [
+    {
+     "name": "probabilities",
+     "meaning": "概率分布 [p1..pn]（和为 1）",
+     "kind": "probabilities",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "概率 ∈ [0,1]",
+    "Σp = 1"
+   ],
+   "evidence_cap": "C",
+   "citations": [
+    "Cover & Thomas, Elements of Information Theory, 2e, Ch.2"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "information.bayes.posterior",
+   "domain": "information",
+   "title": "贝叶斯后验更新",
+   "formula": "P(A|B) = P(B|A)·P(A)/P(B)",
+   "expression": "posterior = likelihood * prior / evidence",
+   "inputs": [
+    {
+     "name": "prior",
+     "meaning": "先验 P(A) ∈ [0,1]",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "likelihood",
+     "meaning": "似然 P(B|A) ∈ [0,1]",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "evidence",
+     "meaning": "边缘概率 P(B) ∈ (0,1]",
+     "kind": "number",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "P(B) > 0",
+    "先验/似然 ∈ [0,1]",
+    "后验 ≤ 1（输入自洽）"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "Murphy, Machine Learning: A Probabilistic Perspective, Ch.2（贝叶斯规则）",
+    "Gelman et al., Bayesian Data Analysis, 3e, Ch.1"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "control_decision.markov.stationary_distribution",
+   "domain": "control_decision",
+   "title": "有限 Markov 链平稳分布",
+   "formula": "πP = π，Σπ = 1",
+   "expression": "solve(pi @ P = pi, sum(pi) = 1)",
+   "inputs": [
+    {
+     "name": "transition_matrix",
+     "meaning": "转移矩阵 P（行和为 1）",
+     "kind": "matrix",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "方阵且每行概率和为 1",
+    "概率 ∈ [0,1]",
+    "平稳分布存在且唯一（不可约）"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "Puterman, Markov Decision Processes, 1994, Ch.4（平稳分布）",
+    "Kemeny & Snell, Finite Markov Chains, Ch.4"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "control_decision.expected_decision.max_expected_payoff",
+   "domain": "control_decision",
+   "title": "期望决策：最大期望收益",
+   "formula": "EV(a) = Σ_s p_s·R(a,s)；决策值 = max_a EV(a)",
+   "expression": "max_a(sum_s(p_s * R(a, s)))",
+   "inputs": [
+    {
+     "name": "state_probabilities",
+     "meaning": "状态概率分布 p_s（和为 1）",
+     "kind": "probabilities",
+     "required": true
+    },
+    {
+     "name": "payoff_matrix",
+     "meaning": "支付矩阵 R（行=行动, 列=状态）",
+     "kind": "matrix",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "Σp = 1",
+    "支付矩阵列数 = 状态数",
+    "概率已知（非未知分布）"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "Sutton & Barto, Reinforcement Learning: An Introduction, 2e, Ch.3（期望回报）",
+    "Puterman, Markov Decision Processes, 1994, Ch.2（期望决策）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "control_decision.expected_decision.under_unknown_distribution",
+   "domain": "control_decision",
+   "title": "未知概率分布下的期望决策（随机性，不验证）",
+   "formula": "argmax_a E_{D}[R(a,s)] 需分布 D；本层不假设 D",
+   "expression": "decision_under_unknown_distribution - not verifiable",
+   "inputs": [
+    {
+     "name": "payoff_matrix",
+     "meaning": "支付矩阵（行=行动, 列=状态）",
+     "kind": "matrix",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "概率分布 D 未知/仅经验估计（本层不假设）"
+   ],
+   "evidence_cap": "unknown",
+   "citations": [
+    "Puterman, Markov Decision Processes, 1994, Ch.5（不确定性下的决策）",
+    "Knight, Risk, Uncertainty and Profit, 1921（不确定性）"
+   ],
+   "stochastic": true,
+   "unknown_reason": ""
+  }
+ ],
+ "tax_laws": [
+  {
+   "law_id": "tax.vat.general_payable",
+   "domain": "tax",
+   "title": "增值税：一般计税应纳税额",
+   "formula": "应纳增值税 = max(0, 不含税销售额×销项税率 − 可抵扣进项税额 − 上期留抵)",
+   "expression": "max(0, sales * output_rate - input_tax - prior_credit)",
+   "inputs": [
+    {
+     "name": "sales_amount",
+     "meaning": "不含税销售额",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "output_rate",
+     "meaning": "销项税率（小数，[0,1]）",
+     "kind": "rate",
+     "required": true
+    },
+    {
+     "name": "input_tax",
+     "meaning": "可抵扣进项税额",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "prior_period_credit",
+     "meaning": "上期留抵税额",
+     "kind": "money",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "销售额/进项/留抵 ≥ 0",
+    "税率 ∈ [0,1]（是否为适用税率由口径给定，本层不判断）",
+    "口径：应纳税额 = max(0, 销项−进项−留抵)，负值转下期留抵、不退税"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《中华人民共和国增值税暂行条例》",
+    "《营业税改征增值税试点实施办法》",
+    "CPA《税法》教材·增值税"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "tax.vat.simplified_payable",
+   "domain": "tax",
+   "title": "增值税：简易计税应纳税额",
+   "formula": "应纳增值税 = 不含税销售额 × 征收率（不得抵扣进项）",
+   "expression": "sales * levy_rate",
+   "inputs": [
+    {
+     "name": "sales_amount",
+     "meaning": "不含税销售额",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "levy_rate",
+     "meaning": "征收率（小数，[0,1]）",
+     "kind": "rate",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "销售额 ≥ 0",
+    "征收率 ∈ [0,1]",
+    "口径：简易计税项目由口径给定，本层不判断适用性"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《中华人民共和国增值税暂行条例》",
+    "《营业税改征增值税试点实施办法》",
+    "CPA《税法》教材·增值税（简易计税）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "tax.corporate_income.taxable_income",
+   "domain": "tax",
+   "title": "企业所得税：应纳税所得额",
+   "formula": "应纳税所得额 = 会计利润 + 纳税调增 − 纳税调减 − 弥补以前年度亏损",
+   "expression": "accounting_profit + tax_additions - tax_deductions - loss_offset",
+   "inputs": [
+    {
+     "name": "accounting_profit",
+     "meaning": "会计利润（可为负）",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "tax_additions",
+     "meaning": "纳税调增项（合计）",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "tax_deductions",
+     "meaning": "纳税调减项（合计）",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "loss_offset",
+     "meaning": "弥补以前年度亏损",
+     "kind": "money",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "调增/调减/弥补亏损 ≥ 0",
+    "口径：调整项由调用方按现行税法逐项判定后显式给出，本层不判断调整项是否正确"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《中华人民共和国企业所得税法》",
+    "《中华人民共和国企业所得税法实施条例》",
+    "CPA《税法》教材·企业所得税"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "tax.corporate_income.payable",
+   "domain": "tax",
+   "title": "企业所得税：应纳税额",
+   "formula": "应纳所得税额 = max(0, 应纳税所得额) × 企业所得税税率",
+   "expression": "max(0, taxable_income) * tax_rate",
+   "inputs": [
+    {
+     "name": "taxable_income",
+     "meaning": "应纳税所得额（可为负）",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "tax_rate",
+     "meaning": "企业所得税税率（小数，[0,1]）",
+     "kind": "rate",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "税率 ∈ [0,1]",
+    "口径：应纳税所得额 ≤ 0 时应纳税额 = 0；亏损结转/优惠/抵免由口径另行给定，本层不判断"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《中华人民共和国企业所得税法》",
+    "CPA《税法》教材·企业所得税（应纳税额）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "tax.deferred_tax.balance",
+   "domain": "tax",
+   "title": "递延所得税余额（暂时性差异×税率）",
+   "formula": "递延所得税余额 = 暂时性差异 × 适用税率（正=DTL，负=DTA）",
+   "expression": "temporary_difference * tax_rate",
+   "inputs": [
+    {
+     "name": "temporary_difference",
+     "meaning": "暂时性差异（正=应纳税差异，负=可抵扣差异）",
+     "kind": "number",
+     "required": true
+    },
+    {
+     "name": "tax_rate",
+     "meaning": "适用税率（小数，[0,1]）",
+     "kind": "rate",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "税率 ∈ [0,1]",
+    "口径：差异性质与可确认性由外部口径给定；本层只验证算术一致性，不判断是否应确认递延所得税资产/负债",
+    "税会差异定性不在本层（见 tax.boundary.tax_accounting_classification）"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《企业会计准则第 18 号——所得税》",
+    "《中华人民共和国企业所得税法》及实施条例（暂时性差异）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "tax.individual_income.progressive",
+   "domain": "tax",
+   "title": "个人所得税综合所得：超额累进计算",
+   "formula": "税额 = Σ 各档（档内所得 × 该档税率）（累进税率表由输入显式给出）",
+   "expression": "sum(portion_i * rate_i) over progressive brackets",
+   "inputs": [
+    {
+     "name": "taxable_income",
+     "meaning": "应纳税所得额",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "bracket_thresholds",
+     "meaning": "累进分档阈值（严格递增的数值列表）",
+     "kind": "numbers",
+     "required": true
+    },
+    {
+     "name": "bracket_rates",
+     "meaning": "各档税率（数量 = 阈值数 + 1）",
+     "kind": "numbers",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "应纳税所得额 ≥ 0",
+    "阈值严格递增；税率 ∈ [0,1]",
+    "口径：税率表/级距以现行有效税法与主管口径为准（由调用方显式传入），本层不判断税率表版本适用性"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《中华人民共和国个人所得税法》",
+    "《中华人民共和国个人所得税法实施条例》",
+    "CPA《税法》教材·个人所得税（综合所得）"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "tax.surcharges.total",
+   "domain": "tax",
+   "title": "附加税费：城建税/教育费附加/地方教育附加",
+   "formula": "附加税费 = 实缴增值税 ×（城建税率 + 教育费附加率 + 地方教育附加率）",
+   "expression": "vat_amount * (urban_rate + education_rate + local_education_rate)",
+   "inputs": [
+    {
+     "name": "vat_amount",
+     "meaning": "实缴增值税税额（计税依据）",
+     "kind": "money",
+     "required": true
+    },
+    {
+     "name": "urban_construction_rate",
+     "meaning": "城市维护建设税税率（小数，[0,1]）",
+     "kind": "rate",
+     "required": true
+    },
+    {
+     "name": "education_surcharge_rate",
+     "meaning": "教育费附加征收率（小数，[0,1]）",
+     "kind": "rate",
+     "required": true
+    },
+    {
+     "name": "local_education_surcharge_rate",
+     "meaning": "地方教育附加征收率（小数，[0,1]）",
+     "kind": "rate",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "计税依据 ≥ 0；各费率 ∈ [0,1]",
+    "口径：城建税税率随纳税人所在地不同（由调用方显式给定）；减免/退还等特殊情形不在本层"
+   ],
+   "evidence_cap": "A",
+   "citations": [
+    "《中华人民共和国城市维护建设税法》",
+    "《征收教育费附加的暂行规定》",
+    "CPA《税法》教材·附加税费"
+   ],
+   "stochastic": false,
+   "unknown_reason": ""
+  },
+  {
+   "law_id": "tax.boundary.policy_applicability",
+   "domain": "tax",
+   "title": "税收政策适用性判断（不在本层验证）",
+   "formula": "某项税收政策/优惠是否适用于特定纳税人及交易 → 本层不判断",
+   "expression": "policy_applicability - not verifiable",
+   "inputs": [
+    {
+     "name": "matter",
+     "meaning": "待判断的政策适用性问题描述",
+     "kind": "text",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "需主管税务机关口径/专业意见",
+    "本层只验证给定口径下的算术一致性"
+   ],
+   "evidence_cap": "unknown",
+   "citations": [
+    "《中华人民共和国税收征收管理法》",
+    "主管税务机关口径（以官方发布为准）"
+   ],
+   "stochastic": true,
+   "unknown_reason": "税收政策适用性判断不在本层：只验证给定口径下的计算一致性；不构成税务/法律意见，以主管税务机关口径为准"
+  },
+  {
+   "law_id": "tax.boundary.tax_accounting_classification",
+   "domain": "tax",
+   "title": "税会差异定性（不在本层验证）",
+   "formula": "会计处理与税务处理的差异性质（暂时性/永久性、是否确认递延）→ 本层不判断",
+   "expression": "tax_accounting_classification - not verifiable",
+   "inputs": [
+    {
+     "name": "matter",
+     "meaning": "待定性的税会差异问题描述",
+     "kind": "text",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "需按会计准则与税法逐项判断",
+    "本层只验证给定口径下的算术一致性"
+   ],
+   "evidence_cap": "unknown",
+   "citations": [
+    "《企业会计准则第 18 号——所得税》",
+    "《中华人民共和国企业所得税法》及实施条例"
+   ],
+   "stochastic": true,
+   "unknown_reason": "税会差异定性不在本层：只验证给定口径下的计算一致性；不构成税务/法律意见，以主管税务机关口径为准"
+  },
+  {
+   "law_id": "tax.boundary.planning_legality",
+   "domain": "tax",
+   "title": "税务筹划合法性判断（不在本层验证）",
+   "formula": "某项税务筹划方案是否合法/合规 → 本层不判断",
+   "expression": "planning_legality - not verifiable",
+   "inputs": [
+    {
+     "name": "matter",
+     "meaning": "待判断的筹划方案描述",
+     "kind": "text",
+     "required": true
+    }
+   ],
+   "conditions": [
+    "需法律/税务专业意见",
+    "本层不构成税务/法律意见"
+   ],
+   "evidence_cap": "unknown",
+   "citations": [
+    "《中华人民共和国税收征收管理法》",
+    "主管税务机关口径（以官方发布为准）"
+   ],
+   "stochastic": true,
+   "unknown_reason": "税务筹划合法性判断不在本层：不构成税务/法律意见，以主管税务机关口径为准"
+  }
+ ],
+ "knowledge_points": [
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.000",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "万以内数的认识与读写",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.001",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "多位数的认识、大小比较与改写",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.002",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "整数加减法（含竖式与验算）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.003",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "整数乘除法（含竖式、有余数除法）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.004",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "四则混合运算顺序",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.005",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "运算律（交换/结合/分配）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": [
+    "alg.distribute"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.006",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "估算与近似（取整、四舍五入）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.007",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "负数的初步认识（六年级）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.008",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "因数与倍数、质数与合数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.009",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "数的整除性与大小比较",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_integer_arithmetic.010",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-integer-arithmetic",
+   "node_name": "数的认识与整数四则运算",
+   "topic": "整数情境的应用题列式与检验",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.000",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "分数的意义与基本性质",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.001",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "约分与通分",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.002",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "分数加减法",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.003",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "分数乘除法",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.004",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "分数的混合运算与简便运算",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.005",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "小数的意义与性质",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.006",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "小数加减乘除",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.007",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "分数、小数、百分数互化",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.008",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "百分数应用（折扣、利率、浓度）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.009",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "比的意义与化简比",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.010",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "比例与解比例",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_fraction_decimal_percent.011",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-fraction-decimal-percent",
+   "node_name": "分数、小数、百分数与比",
+   "topic": "正比例与反比例",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.000",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "用字母表示数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.001",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "等式的性质（两边同加减乘除）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.002",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "解简易方程 ax±b=c",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.003",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "解方程 ax+bx=c、a(x±b)=c",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.004",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "方程的解与检验",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.005",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "用方程解决实际问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.006",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "用字母表示运算律与公式",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": [
+    "alg.distribute"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.007",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "含字母式子的化简（合并同类项初步）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": [
+    "alg.combine_like_terms"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.008",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "和差倍、行程等数量关系",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_early_algebra.009",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-early-algebra",
+   "node_name": "式与方程初步（用字母表示数、等式性质、简易方程）",
+   "topic": "简易方程与算术方法的对比",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.000",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "直线、射线、线段的认识",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.001",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "角的度量与角的分类",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.002",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "垂直与平行",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.003",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "三角形的分类与内角和",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.004",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "长方形与正方形的周长面积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.005",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "平行四边形、三角形、梯形面积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.006",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "圆的周长与面积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.007",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "长方体、正方体的表面积与体积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.008",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "圆柱、圆锥的表面积与体积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.009",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "割补与等积变形",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_geometry_measurement.010",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-geometry-measurement",
+   "node_name": "图形的认识与测量（周长、面积、体积）",
+   "topic": "长度/面积/体积单位与进率",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.000",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "轴对称图形与对称轴",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.001",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "平移的方向与距离",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.002",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "旋转中心、方向与角度",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.003",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "方向与位置（上下左右/前后）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.004",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "用数对表示位置",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.005",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "根据方向和距离确定位置",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.006",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "图形的放大与缩小",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.007",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "观察物体（三视图初步）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.008",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "图案设计与图形变换应用",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_transformation_position.009",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "primary-transformation-position",
+   "node_name": "图形的运动与位置",
+   "topic": "比例尺与地图上的位置",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.000",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "长度单位及换算（毫米~千米）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.001",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "面积单位及换算（cm²~km²）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.002",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "体积与容积单位及换算（mL/L）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.003",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "质量单位及换算（克/千克/吨）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.004",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "时间单位及换算（时分秒、年月日）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.005",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "人民币的认识与换算",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.006",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "速度、时间、路程的数量关系",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.007",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "单价、数量、总价的数量关系",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.008",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "单位的选择与估计",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_quantities_units.009",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "primary-quantities-units",
+   "node_name": "常见的量（长度、面积、体积、质量、时间、人民币）",
+   "topic": "复合单位的实际问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.000",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "数据的收集与分类",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.001",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "统计表与条形统计图",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.002",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "折线统计图",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.003",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "扇形统计图",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.004",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "平均数的意义与计算",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.005",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "用平均数比较数据",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.006",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "随机现象与可能性大小",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.007",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "用分数描述可能性",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.008",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "根据数据作简单推断",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_statistics_probability.009",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "primary-statistics-probability",
+   "node_name": "统计与概率初步（数据整理、统计图表、平均数、可能性）",
+   "topic": "统计图表的选择与误读识别",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.000",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "鸡兔同笼",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.001",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "植树问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.002",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "行程问题（相遇/追及/流水）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.003",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "工程问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.004",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "和差倍问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.005",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "年龄问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.006",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "找规律与简单归纳",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.007",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "假设法与列表枚举",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.008",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "方案设计与比较",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.primary_modeling_practice.009",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "primary-modeling-practice",
+   "node_name": "综合与实践（解决问题的策略）",
+   "topic": "跨学科情境问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.000",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "有理数的意义、数轴与大小比较",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.001",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "有理数的四则运算与乘方",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.002",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "平方根、立方根与实数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": [
+    "alg.sqrt_product",
+    "alg.sqrt_quotient",
+    "alg.sqrt_square_abs"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.003",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "整式的加减与合并同类项",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.distribute",
+    "alg.combine_like_terms"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.004",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "整式的乘法与乘法公式",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.distribute",
+    "alg.square_of_sum",
+    "alg.square_of_diff",
+    "alg.diff_of_squares"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "因式分解（提公因式/公式法）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.diff_of_squares",
+    "alg.square_of_sum",
+    "alg.square_of_diff",
+    "alg.sum_of_cubes",
+    "alg.diff_of_cubes",
+    "alg.factor_common_power",
+    "alg.sum_cubes_three_terms",
+    "alg.diff_of_fourth_powers"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.006",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "因式分解（十字相乘/分组）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.007",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "分式的意义、基本性质、约分通分",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.fraction_cancel"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.008",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "分式的四则运算",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.fraction_add",
+    "alg.fraction_sub",
+    "alg.fraction_mul",
+    "alg.fraction_div",
+    "alg.reciprocal_sum",
+    "alg.reciprocal_diff",
+    "alg.fraction_diff_squares",
+    "alg.fraction_diff_cubes"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.009",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "二次根式的化简与运算",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.sqrt_product",
+    "alg.sqrt_quotient",
+    "alg.rationalize_sqrt_sum",
+    "alg.rationalize_sqrt_diff"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.010",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "绝对值与算术平方根的关系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": [
+    "alg.abs_product",
+    "alg.abs_quotient",
+    "alg.abs_square",
+    "alg.sqrt_square_abs"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_real_algebraic_expressions.011",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-real-algebraic-expressions",
+   "node_name": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "topic": "整数指数幂与零指数、负指数",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.power_product",
+    "alg.power_quotient",
+    "alg.power_of_power",
+    "alg.power_of_product"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.000",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "一元一次方程及其解法",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.001",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "二元一次方程组（代入/加减消元）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.002",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "一元二次方程的解法（配方/公式/因式分解）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.square_of_sum",
+    "alg.square_of_diff"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.003",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "分式方程与增根检验",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.004",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "一元一次不等式及其解法",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.005",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "一元一次不等式组与解集表示",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.006",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "方程/不等式的实际应用建模",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.007",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "等式的性质与同解变形",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.008",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "含参方程的讨论",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.009",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "方程与函数图像的联系",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.010",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "不等式性质与比较大小",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_equations_inequalities.011",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-equations-inequalities",
+   "node_name": "方程与不等式（组）",
+   "topic": "列方程解应用题的步骤与检验",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.000",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "变量与函数的概念、函数表示法",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.001",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "正比例函数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.002",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "一次函数的图像与性质",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.003",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "反比例函数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.004",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "二次函数的图像与性质（开口/对称轴/顶点）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.005",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "待定系数法求函数解析式",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.006",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "函数图像的平移变换",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.007",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "函数与方程、不等式的联系",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.008",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "二次函数的最值问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.009",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "函数在实际问题中的应用建模",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_elementary_functions.010",
+   "stage": "K12",
+   "domain": "数与代数",
+   "node_id": "junior-elementary-functions",
+   "node_name": "函数初步（正比例、一次、反比例、二次函数）",
+   "topic": "函数值计算与解析式求值",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.000",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "三角形边角关系与三边关系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.001",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "三角形内角和与外角",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.002",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "全等三角形的判定与性质",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.003",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "等腰三角形与等边三角形",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.004",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "直角三角形与勾股定理",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.005",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "三角形中位线",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.006",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "多边形内角和",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.007",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "平行四边形、矩形、菱形、正方形",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.008",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "相似三角形（判定与性质）",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.009",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "图形相似的应用与位似",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.010",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "三角形面积与四边形面积计算",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_triangles_quadrilaterals.011",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-triangles-quadrilaterals",
+   "node_name": "三角形与四边形",
+   "topic": "尺规作图与辅助线构造",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.000",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "圆的定义与对称性",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.001",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "垂径定理及其推论",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.002",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "圆心角、弧、弦的关系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.003",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "圆周角定理",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.004",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "点与圆的位置关系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.005",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "直线与圆的位置关系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.006",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "切线的判定与性质",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.007",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "圆内接四边形与正多边形",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.008",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "弧长与扇形面积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.009",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "圆锥的侧面积与全面积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_circles.010",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-circles",
+   "node_name": "圆",
+   "topic": "圆的综合证明与应用",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.000",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "轴对称与坐标表示",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.001",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "平移与坐标表示",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.002",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "旋转与坐标表示",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.003",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "平面直角坐标系与点的坐标",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.004",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "坐标与距离、中点",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.005",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "图形变换与图案设计",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.006",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "相似变换与位似坐标",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.007",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "锐角三角函数定义与特殊角",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.008",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "解直角三角形",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.009",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "方位角、坡度与仰角俯角",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_transformations_coordinates_trig.010",
+   "stage": "K12",
+   "domain": "图形与几何",
+   "node_id": "junior-transformations-coordinates-trig",
+   "node_name": "图形变换、平面直角坐标系与锐角三角函数",
+   "topic": "三角函数值与坐标变换综合",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.000",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "全面调查与抽样调查",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.001",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "总体、个体、样本与样本容量",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.002",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "统计图表（条形/折线/扇形/直方图）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.003",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "平均数、中位数、众数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.004",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "方差与数据波动",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.005",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "频数与频率",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.006",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "随机事件与概率的意义",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.007",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "等可能事件的概率（列举/列表/树状图）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.008",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "用频率估计概率",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.009",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "样本估计总体",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_statistics_probability.010",
+   "stage": "K12",
+   "domain": "统计与概率",
+   "node_id": "junior-statistics-probability",
+   "node_name": "统计与概率（统计量、概率初步）",
+   "topic": "统计图表的误读与数据说理",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.000",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "方程/不等式建模",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.001",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "函数建模与最优化",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.002",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "统计调查设计与数据分析",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.003",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "几何测量与方案设计",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.004",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "跨学科情境问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.005",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "方案比较与决策",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.006",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "建模步骤：假设—建立—求解—检验",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.007",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "近似计算与误差意识",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.008",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "数据说理与结论表述",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.junior_modeling_practice.009",
+   "stage": "K12",
+   "domain": "综合与实践",
+   "node_id": "junior-modeling-practice",
+   "node_name": "综合与实践（数学建模初步）",
+   "topic": "课题学习与项目实践",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.000",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "集合的含义与表示（列举/描述法）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.001",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "集合间的基本关系（⊆/真子集/相等）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.002",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "集合的交、并、补运算",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.003",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "韦恩图与数轴表示集合",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.004",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "充分条件、必要条件、充要条件",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.005",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "全称量词与存在量词及其否定",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.006",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "集合运算与不等式解集的结合",
+   "typical_question_types": [
+    "选择",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.007",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "集合中的参数问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.008",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "命题的真假与四种命题",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.009",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "逻辑用语在数学表达中的应用",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sets_logic.010",
+   "stage": "K12",
+   "domain": "函数主线（预备：集合与逻辑）",
+   "node_id": "senior-sets-logic",
+   "node_name": "集合与常用逻辑用语",
+   "topic": "集合与函数定义域、值域的联系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.000",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "复数的概念与代数形式",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.001",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "复数的几何意义（复平面/向量）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.002",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "复数的加减运算",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.003",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "复数的乘除运算（分母实数化）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.004",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "共轭复数与复数的模",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.005",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "复数相等与实部虚部",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.006",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "实系数一元二次方程在复数集内的解",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.007",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "复数的三角形式",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.008",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "复数在几何变换中的应用",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_complex_numbers.009",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-complex-numbers",
+   "node_name": "复数",
+   "topic": "复数与方程、向量的综合问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.000",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数的概念与表示（解析法/图像法/列表法）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.001",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数的定义域、值域",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.002",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数的单调性",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.003",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数的奇偶性",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.004",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数的周期性",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.005",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "幂函数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.006",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "指数函数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.007",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "对数函数",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.008",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "指数与对数运算（性质化简）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "alg.exp_product",
+    "alg.exp_quotient",
+    "alg.log_product",
+    "alg.log_quotient",
+    "alg.log_power",
+    "logexp.exp_log_inverse",
+    "logexp.exp_neg",
+    "logexp.exp_pow_to_log",
+    "logexp.log_exp_inverse",
+    "logexp.log_square_abs"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.009",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数图像变换（平移/伸缩/对称）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.010",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数零点与二分法",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.011",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数模型及其应用",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_functions_properties.012",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-functions-properties",
+   "node_name": "函数概念与性质（含幂、指数、对数函数）",
+   "topic": "函数值计算与解析式化简",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.000",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "任意角与弧度制",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.001",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "三角函数定义与符号",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.002",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "同角三角函数基本关系",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "trig.pythagorean",
+    "trig.one_minus_sin_sq",
+    "trig.one_minus_cos_sq"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.003",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "诱导公式",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.004",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "两角和与差公式",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "trig.sum_sin",
+    "trig.sum_cos",
+    "trig.diff_sin",
+    "trig.diff_cos",
+    "trig.tan_sum"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.005",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "二倍角公式",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "trig.double_sin",
+    "trig.double_cos",
+    "trig.double_cos_alt",
+    "trig.double_cos_alt2",
+    "trig.double_tan"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.006",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "和差化积与积化和差",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "trig.sum_to_product_sin",
+    "trig.sum_to_product_cos",
+    "trig.product_to_sum_sincos"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.007",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "三角恒等变换（化简/求值/证明）",
+   "typical_question_types": [
+    "选择",
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "trig.pythagorean",
+    "trig.sum_sin",
+    "trig.sum_cos",
+    "trig.diff_sin",
+    "trig.diff_cos",
+    "trig.double_sin",
+    "trig.double_cos"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.008",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "给值求值（含角的范围与符号）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.009",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "给值求角",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.010",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "辅助角公式",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_identities.011",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-identities",
+   "node_name": "三角函数（恒等变换与求值）",
+   "topic": "三角代换与三角方程",
+   "typical_question_types": [
+    "选择",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.000",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "三角函数的图像与性质（正弦/余弦/正切）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.001",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "y=Asin(ωx+φ) 的图像与参数意义",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.002",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "三角函数图像的平移与伸缩变换",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.003",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "三角函数的周期、最值与对称性",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.004",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "三角函数的单调区间",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.005",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "正弦定理",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.006",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "余弦定理",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.007",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "三角形面积公式",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.008",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "解三角形的实际测量问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.009",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "边角互化与三角形中的恒等变形",
+   "typical_question_types": [
+    "选择",
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "trig.sum_sin",
+    "trig.sum_cos",
+    "trig.diff_sin",
+    "trig.diff_cos"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.010",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "三角形的多解与取舍",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_trig_graphs_triangle_solving.011",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-trig-graphs-triangle-solving",
+   "node_name": "三角函数图像性质与解三角形",
+   "topic": "解三角形与向量、解析几何综合",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.000",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "数列的概念与表示（通项/递推）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.001",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "等差数列的定义、通项与性质",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.002",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "等差数列前 n 项和",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "seq.arithmetic_sum_forms"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.003",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "等比数列的定义、通项与性质",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.004",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "等比数列前 n 项和",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.005",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "数列求和方法：公式法",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "seq.arithmetic_sum_forms"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.006",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "数列求和方法：错位相减",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.007",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "数列求和方法：裂项相消",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": [
+    "seq.telescoping_basic",
+    "seq.telescoping_general",
+    "seq.telescoping_linear",
+    "seq.square_sum_telescoping"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.008",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "数列求和方法：分组求和",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.009",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "递推数列与构造法",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.010",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "数学归纳法",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.011",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "数列不等式与放缩",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_sequences.012",
+   "stage": "K12",
+   "domain": "函数主线（离散）",
+   "node_id": "senior-sequences",
+   "node_name": "数列",
+   "topic": "数列与函数、不等式的综合",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.000",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "不等式的基本性质",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.001",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "一元二次不等式的解法",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.002",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "一元二次不等式与二次函数、方程的联系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.003",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "基本不等式及其应用",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.004",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "基本不等式求最值的配凑与等号条件",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.005",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "绝对值不等式",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.006",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "分式不等式",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.007",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "高次不等式",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.008",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "线性规划：可行域与最优解",
+   "typical_question_types": [
+    "选择",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.009",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "不等式的证明（比较/综合/分析法）",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.010",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "含参不等式讨论",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_inequalities.011",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-inequalities",
+   "node_name": "不等式（含基本不等式与线性规划）",
+   "topic": "不等式在实际问题中的应用",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.000",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "导数的概念与几何意义",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.001",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "基本初等函数的导数公式",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "calc.ddx_power",
+    "calc.ddx_power_real",
+    "calc.ddx_sin",
+    "calc.ddx_cos",
+    "calc.ddx_exp",
+    "calc.ddx_log",
+    "calc.ddx_sqrt",
+    "calc.ddx_tan"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.002",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "导数的四则运算法则",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "calc.sum_rule",
+    "calc.product_rule",
+    "calc.quotient_rule"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.003",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "复合函数求导（链式法则）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": [
+    "calc.chain_power"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.004",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "求曲线的切线方程",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.005",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "利用导数研究函数的单调性",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.006",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "利用导数求极值",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.007",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "利用导数求闭区间上的最值",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.008",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "导数与函数的零点问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.009",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "构造函数证明不等式",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.010",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "定积分与微积分基本定理",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_derivatives.011",
+   "stage": "K12",
+   "domain": "函数主线",
+   "node_id": "senior-derivatives",
+   "node_name": "导数及其应用",
+   "topic": "导数在实际问题中的应用（最优化）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.000",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "向量的概念与几何表示",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.001",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "向量的线性运算（加减/数乘）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.002",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "平面向量基本定理与坐标表示",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.003",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "向量的数量积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.004",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "向量的模与夹角",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.005",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "向量的垂直与平行条件",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.006",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "平面向量的应用（几何/物理）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.007",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "向量法证明几何关系",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.008",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "向量的投影与分解",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_plane_vectors.009",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-plane-vectors",
+   "node_name": "平面向量",
+   "topic": "向量与三角函数、解析几何综合",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.000",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "空间几何体与三视图",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.001",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "空间点、直线、平面的位置关系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.002",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "线面平行的判定与性质",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.003",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "线面垂直的判定与性质",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.004",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "面面平行与垂直",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.005",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "空间角：异面直线角/线面角/二面角",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.006",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "空间距离（点面距/线面距）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.007",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "空间几何体的表面积与体积",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.008",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "空间向量及其运算",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.009",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "空间向量坐标法与法向量",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.010",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "空间向量证明平行与垂直",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.011",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "立体几何中的截面、折叠与展开",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_solid_geometry.012",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-solid-geometry",
+   "node_name": "立体几何（含空间向量）",
+   "topic": "立体几何中的最值与范围问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.000",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "直线的倾斜角与斜率",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.001",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "直线方程的五种形式",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.002",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "两条直线的位置关系与距离公式",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.003",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "圆的方程（标准/一般）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.004",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "直线与圆的位置关系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.005",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "圆与圆的位置关系",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.006",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "椭圆的定义、标准方程与性质",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.007",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "双曲线的定义、标准方程与性质",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.008",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "抛物线的定义、标准方程与性质",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.009",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "圆锥曲线的离心率、焦点、准线、渐近线",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.010",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "直线与圆锥曲线联立（弦长/中点/面积）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.011",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "轨迹方程",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.012",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "解析几何中的最值与范围问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_analytic_geometry.013",
+   "stage": "K12",
+   "domain": "几何与代数主线",
+   "node_id": "senior-analytic-geometry",
+   "node_name": "解析几何（直线与圆、圆锥曲线）",
+   "topic": "解析几何中的定值、定点问题",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.000",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "分类加法与分步乘法计数原理",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.001",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "排列与组合",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.002",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "二项式定理",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.003",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "古典概型",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.004",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "条件概率",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.005",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "相互独立事件",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.006",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "离散型随机变量的分布列",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.007",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "离散型随机变量的期望与方差",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.008",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "二项分布与超几何分布",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.009",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "正态分布",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.010",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "概率与统计综合应用",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_counting_probability.011",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-counting-probability",
+   "node_name": "计数原理与概率（排列组合、二项式、分布列）",
+   "topic": "计数原理与概率的建模问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.000",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "随机抽样（简单随机/分层/系统）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.001",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "统计图表与数据特征",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.002",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "用样本估计总体（频率分布）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.003",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "百分位数、平均数、方差",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.004",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "一元线性回归模型",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.005",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "独立性检验（2×2 列联表/χ²）",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.006",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "成对数据的统计分析",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.007",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "统计案例与数据分析",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.008",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "抽样方案设计与误差",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_statistics.009",
+   "stage": "K12",
+   "domain": "概率与统计主线",
+   "node_id": "senior-statistics",
+   "node_name": "统计（抽样、样本估计、回归与独立性检验）",
+   "topic": "统计与概率综合应用",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.000",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "函数模型建模",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.001",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "几何模型建模",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.002",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "统计与概率模型建模",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.003",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "最优化模型",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.004",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "跨学科情境建模",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.005",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "建模假设与变量设定",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.006",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "模型求解与算法实现",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.007",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "模型检验与误差分析",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.008",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "模型改进与推广",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_mathematical_modeling.009",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动",
+   "node_id": "senior-mathematical-modeling",
+   "node_name": "数学建模与数学探究",
+   "topic": "数学探究与开放性问题",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.000",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "合情推理（归纳/类比）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.001",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "演绎推理与三段论",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.002",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "综合法证明",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.003",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "分析法证明",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.004",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "反证法",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.005",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "数学归纳法",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.006",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "证明的严密性与逻辑规则",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.007",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "命题的条件与结论分析",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.008",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "证明在代数/几何/数列中的应用",
+   "typical_question_types": [
+    "证明",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.senior_reasoning_proof.009",
+   "stage": "K12",
+   "domain": "数学建模活动与数学探究活动（推理方法）",
+   "node_id": "senior-reasoning-proof",
+   "node_name": "推理与证明方法（含数学归纳法）",
+   "topic": "数学表达与说理的规范性",
+   "typical_question_types": [
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.000",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "函数与初等函数（定义域/复合/反函数）",
+   "typical_question_types": [
+    "填空",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.001",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "数列极限（ε-N 定义与性质）",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.002",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "函数极限与连续（左右极限/间断点）",
+   "typical_question_types": [
+    "计算",
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.003",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "导数与微分（含复合/隐函数/参数方程求导）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": [
+    "calc.ddx_power",
+    "calc.ddx_power_real",
+    "calc.ddx_sin",
+    "calc.ddx_cos",
+    "calc.ddx_exp",
+    "calc.ddx_log",
+    "calc.ddx_sqrt",
+    "calc.ddx_tan",
+    "calc.sum_rule",
+    "calc.product_rule",
+    "calc.quotient_rule",
+    "calc.chain_power",
+    "calc.sum_rule_three",
+    "calc.ddx_const",
+    "calc.ddx_const_context"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.004",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "微分中值定理与导数应用（单调/极值/凹凸/渐近线）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.005",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "不定积分（换元/分部/有理函数）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.006",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "定积分及其应用（面积/体积/弧长/物理量）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.007",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "反常积分（收敛性判别）",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.008",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "多元函数微分（偏导/全微分/方向导数/极值）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.009",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "重积分（二重/三重积分与坐标变换）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.010",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "曲线积分与曲面积分（格林/高斯/斯托克斯）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.011",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "无穷级数（数项级数/幂级数/傅里叶级数）",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_calculus.012",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-calculus",
+   "node_name": "高等数学（微积分）",
+   "topic": "微分方程初步（可分离/一阶线性）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.000",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "行列式（性质/展开/克拉默法则）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.001",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "矩阵及其运算（加法/乘法/转置/逆）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.002",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "矩阵的秩与初等变换",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.003",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "线性方程组（解的存在性/通解结构）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.004",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "向量组的线性相关性",
+   "typical_question_types": [
+    "选择",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.005",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "线性空间与子空间（基/维数/坐标）",
+   "typical_question_types": [
+    "填空",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.006",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "线性变换与矩阵表示",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.007",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "特征值与特征向量",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.008",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "矩阵相似与对角化",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.009",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "二次型与标准形（正交变换/惯性定理）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.010",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "欧几里得空间与正交变换（施密特正交化）",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_linear_algebra.011",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-linear-algebra",
+   "node_name": "线性代数",
+   "topic": "数值线性代数初步（矩阵分解/条件数）",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.000",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "随机事件与概率（古典/公理化）",
+   "typical_question_types": [
+    "填空",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.001",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "条件概率与独立性（贝叶斯公式）",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.002",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "一维随机变量及其分布",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.003",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "多维随机变量与联合分布",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.004",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "随机变量的数字特征（期望/方差/协方差）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.005",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "大数定律与中心极限定理",
+   "typical_question_types": [
+    "选择",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.006",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "数理统计基本概念与抽样分布",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.007",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "参数估计（矩估计/极大似然）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.008",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "假设检验（正态总体参数检验）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.009",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "方差分析与回归分析",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.010",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "随机过程初步（马尔可夫链/泊松过程）",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_probability_statistics.011",
+   "stage": "K16",
+   "domain": "概率统计",
+   "node_id": "university-probability-statistics",
+   "node_name": "概率论与数理统计",
+   "topic": "贝叶斯统计初步",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.000",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "实数集与函数（实数完备性/确界原理）",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.001",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "数列极限（ε-N 语言与证明）",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.002",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "函数极限与连续性（一致连续）",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.003",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "一元函数导数与微分（含高阶导数）",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": [
+    "calc.ddx_power",
+    "calc.ddx_power_real",
+    "calc.ddx_sin",
+    "calc.ddx_cos",
+    "calc.ddx_exp",
+    "calc.ddx_log",
+    "calc.ddx_sqrt",
+    "calc.ddx_tan",
+    "calc.sum_rule",
+    "calc.product_rule",
+    "calc.quotient_rule",
+    "calc.chain_power",
+    "calc.sum_rule_three",
+    "calc.ddx_const",
+    "calc.ddx_const_context"
+   ]
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.004",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "微分中值定理与泰勒公式（证明与应用）",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.005",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "不定积分（黎曼积分原函数）",
+   "typical_question_types": [
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.006",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "定积分（黎曼可积/性质）",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.007",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "反常积分（收敛判别）",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.008",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "数项级数（收敛判别）",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.009",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "函数项级数与一致收敛",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.010",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "幂级数与傅里叶级数",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.011",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "多元函数极限与连续",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.012",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "多元微分与隐函数定理",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_analysis.013",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-analysis",
+   "node_name": "数学分析",
+   "topic": "含参量积分与重积分",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.000",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "命题逻辑与真值表",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.001",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "一阶逻辑与推理规则",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.002",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "证明方法（直接/反证/归纳/构造）",
+   "typical_question_types": [
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.003",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "集合与集合运算",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.004",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "关系与等价关系",
+   "typical_question_types": [
+    "选择",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.005",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "函数、映射与基数",
+   "typical_question_types": [
+    "选择",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.006",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "组合计数与容斥原理",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.007",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "递推关系与生成函数",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.008",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "图的基本概念与表示",
+   "typical_question_types": [
+    "选择",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.009",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "树与生成树（最小生成树）",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.010",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "图着色与平面图",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_discrete_math.011",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-discrete-math",
+   "node_name": "离散数学",
+   "topic": "布尔代数与开关电路",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.000",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "复数与复平面（四则/模/辐角/共轭）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.001",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "复变函数与极限连续",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.002",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "解析函数与柯西-黎曼方程",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.003",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "初等复变函数（指数/对数/幂/三角）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.004",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "复变函数积分（柯西定理/积分公式）",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.005",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "复级数（泰勒/洛朗展开）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.006",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "留数定理及其应用",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.007",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "共形映射（分式线性变换）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.008",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "解析延拓与黎曼面初步",
+   "typical_question_types": [
+    "选择",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.009",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "调和函数与泊松积分",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_complex_analysis.010",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-complex-analysis",
+   "node_name": "复变函数",
+   "topic": "傅里叶/拉普拉斯变换初步",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.000",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "误差与数值稳定性",
+   "typical_question_types": [
+    "选择",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.001",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "插值法（拉格朗日/牛顿/样条）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.002",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "函数逼近与最小二乘拟合",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.003",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "数值积分（梯形/辛普森/高斯）",
+   "typical_question_types": [
+    "计算",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.004",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "数值微分",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.005",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "线性方程组直接解法（LU/追赶法）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.006",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "线性方程组迭代解法（Jacobi/GS/CG）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.007",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "非线性方程求根（二分/牛顿/迭代收敛阶）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.008",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "矩阵特征值计算（幂法/QR）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.009",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "常微分方程初值问题数值解（Euler/RK）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_numerical_analysis.010",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-numerical-analysis",
+   "node_name": "数值分析",
+   "topic": "快速傅里叶变换",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.000",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "线性规划建模与图解法",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.001",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "单纯形法（表格迭代/人工变量）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.002",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "对偶理论与灵敏度分析",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.003",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "运输问题与指派问题（匈牙利法）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.004",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "整数规划与分支定界",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.005",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "目标规划",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.006",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "非线性规划（无约束/KKT 条件）",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.007",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "动态规划（最优子结构/递推方程）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.008",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "图与网络分析（最短路/最大流/最小费用流）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.009",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "网络计划（PERT/CPM）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.010",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "排队论与存储论",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_operations_research.011",
+   "stage": "K16",
+   "domain": "计算与应用",
+   "node_id": "university-operations-research",
+   "node_name": "运筹学与优化",
+   "topic": "决策论与对策论初步",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.000",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "常微分方程基本概念（阶/解/通解/初值问题）",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.001",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "可分离变量方程",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.002",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "齐次方程与变量代换",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.003",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "一阶线性方程（常数变易法）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.004",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "恰当方程与积分因子",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.005",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "一阶隐式方程与奇解",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.006",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "解的存在唯一性定理（Picard 迭代）",
+   "typical_question_types": [
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.007",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "高阶线性微分方程（通解结构）",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.008",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "常系数线性方程（特征根法）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.009",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "线性微分方程组与矩阵指数",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.010",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "非线性方程与稳定性初步（Lyapunov）",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_ode.011",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-ode",
+   "node_name": "常微分方程",
+   "topic": "级数解法与边值问题初步",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.000",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "偏微分方程基本概念与定解问题",
+   "typical_question_types": [
+    "选择",
+    "填空"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.001",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "二阶线性 PDE 分类与标准形",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.002",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "波动方程（达朗贝尔/行波解）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.003",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "热传导方程（初边值问题）",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.004",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "拉普拉斯方程与调和函数",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.005",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "分离变量法与特征值问题",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.006",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "傅里叶变换方法与格林函数",
+   "typical_question_types": [
+    "计算",
+    "解答"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.007",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "解的存在性与适定性（能量方法）",
+   "typical_question_types": [
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.008",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "变分方法与弱解初步（Sobolev 空间）",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_pde.009",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-pde",
+   "node_name": "偏微分方程",
+   "topic": "数值差分法初步",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.000",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "集合与基数（可数/不可数）",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.001",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "欧氏空间中的点集（开集/闭集/紧集）",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.002",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "测度与勒贝格测度",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.003",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "可测函数及其性质",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.004",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "勒贝格积分（定义与性质）",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.005",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "积分极限定理（单调/控制收敛）",
+   "typical_question_types": [
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.006",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "微分与不定积分（绝对连续）",
+   "typical_question_types": [
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.007",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "Lp 空间（完备性/嵌入）",
+   "typical_question_types": [
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.008",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "广义测度与分解定理",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_real_analysis.009",
+   "stage": "K16",
+   "domain": "分析",
+   "node_id": "university-real-analysis",
+   "node_name": "实变函数",
+   "topic": "傅里叶分析初步",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.000",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "群的定义与例子（循环/置换/矩阵群）",
+   "typical_question_types": [
+    "计算",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.001",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "子群、陪集与拉格朗日定理",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.002",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "正规子群与商群",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.003",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "群同态与同构定理",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.004",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "群作用与 Sylow 定理",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.005",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "环与理想",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.006",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "商环与环同态",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.007",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "整环与唯一分解（PID/UFD）",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.008",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "域与域扩张",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.009",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "伽罗瓦理论初步",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_abstract_algebra.010",
+   "stage": "K16",
+   "domain": "代数与离散",
+   "node_id": "university-abstract-algebra",
+   "node_name": "抽象代数",
+   "topic": "模与线性代数结构初步",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.000",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "拓扑空间与开集公理",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.001",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "基与子基",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.002",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "连续映射与同胚",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.003",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "度量空间与度量拓扑",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.004",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "连通性与道路连通",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.005",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "紧致性（有限覆盖/序列紧）",
+   "typical_question_types": [
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.006",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "分离公理（T0–T4）",
+   "typical_question_types": [
+    "证明",
+    "选择"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.007",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "商拓扑与积拓扑",
+   "typical_question_types": [
+    "证明",
+    "计算"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.008",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "基本群与同伦",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  },
+  {
+   "kp_id": "mathgate.math.kp.university_topology.009",
+   "stage": "K16",
+   "domain": "几何与拓扑",
+   "node_id": "university-topology",
+   "node_name": "拓扑学",
+   "topic": "覆叠空间初步",
+   "typical_question_types": [
+    "计算",
+    "证明"
+   ],
+   "rule_ids": []
+  }
+ ],
+ "corpus_metadata": [
+  {
+   "id": "SA-V05-0001",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0002",
+   "license": "CC-BY-4.0",
+   "difficulty": "中",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0003",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0004",
+   "license": "CC-BY-4.0",
+   "difficulty": "中",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0005",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0006",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0007",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0008",
+   "license": "CC-BY-4.0",
+   "difficulty": "中",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0009",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0010",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0011",
+   "license": "CC-BY-4.0",
+   "difficulty": "中",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0012",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0013",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0014",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0015",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0016",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0017",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0018",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0019",
+   "license": "CC-BY-4.0",
+   "difficulty": "中",
+   "source_status": "self_authored"
+  },
+  {
+   "id": "SA-V05-0020",
+   "license": "CC-BY-4.0",
+   "difficulty": "易",
+   "source_status": "self_authored"
+  }
+ ],
+ "report_spec_fields": [
+  "schema_version",
+  "report_id",
+  "report_type",
+  "generated_at",
+  "tool_version",
+  "ai_generated",
+  "audit_id",
+  "audit_chain",
+  "input_summary",
+  "verdict",
+  "citations",
+  "disclaimer",
+  "review_queue",
+  "limitations",
+  "extensions"
+ ],
+ "retrieval_pairs": [
+  {
+   "query": "将多项式 6*x**2 - 21*x + 9 因式分解为最简形式。",
+   "stage": "K12",
+   "domain": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "expected_kp": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+   "source_id": "SA-V05-0001"
+  },
+  {
+   "query": "化简表达式 (sin(x) + cos(x))**2 + (sin(x) - cos(x))**2，并写出最终结果。",
+   "stage": "K12",
+   "domain": "三角函数（恒等变换与求值）",
+   "expected_kp": "mathgate.math.kp.senior_trig_identities.007",
+   "source_id": "SA-V05-0002"
+  },
+  {
+   "query": "将多项式 6*x**2 - 24 分解为几个整式的乘积，要求每个因式都不能再分解为次数更低的整式乘积。",
+   "stage": "K12",
+   "domain": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "expected_kp": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+   "source_id": "SA-V05-0003"
+  },
+  {
+   "query": "化简表达式 sin(pi/6 + x) + sin(pi/6 - x) + cos(x)，并给出最简结果。",
+   "stage": "K12",
+   "domain": "三角函数（恒等变换与求值）",
+   "expected_kp": "mathgate.math.kp.senior_trig_identities.007",
+   "source_id": "SA-V05-0004"
+  },
+  {
+   "query": "化简表达式 (1 - cos(x)**2) / (sin(x) * cos(x))，其中 sin(x) != 0 且 cos(x) != 0。",
+   "stage": "K12",
+   "domain": "三角函数（恒等变换与求值）",
+   "expected_kp": "mathgate.math.kp.senior_trig_identities.002",
+   "source_id": "SA-V05-0005"
+  },
+  {
+   "query": "化简表达式 (1 - cos(x)**2) / (sin(x) * cos(x))，其中 sin(x) * cos(x) 不为 0。",
+   "stage": "K12",
+   "domain": "三角函数（恒等变换与求值）",
+   "expected_kp": "mathgate.math.kp.senior_trig_identities.002",
+   "source_id": "SA-V05-0006"
+  },
+  {
+   "query": "将多项式 x**2 - 13*x + 42 在整数范围内因式分解，写成两个一次因式的乘积。",
+   "stage": "K12",
+   "domain": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "expected_kp": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+   "source_id": "SA-V05-0007"
+  },
+  {
+   "query": "化简表达式 (sin(x) + cos(x))**2 + (sin(x) - cos(x))**2 - 2*sin(x)*cos(x)，并写出最简结果。",
+   "stage": "K12",
+   "domain": "三角函数（恒等变换与求值）",
+   "expected_kp": "mathgate.math.kp.senior_trig_identities.007",
+   "source_id": "SA-V05-0008"
+  },
+  {
+   "query": "将多项式 x**3 - 7*x**2 + 12*x 在实数范围内进行因式分解，要求结果写成若干个因式的乘积形式。",
+   "stage": "K12",
+   "domain": "实数与代数式（整式、因式分解、分式、二次根式）",
+   "expected_kp": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+   "source_id": "SA-V05-0009"
+  },
+  {
+   "query": "已知函数 f(x) = (x**2 + 3*x + 1)*exp(x)，求它的导函数 f'(x)。",
+   "stage": "K16",
+   "domain": "高等数学（微积分）",
+   "expected_kp": "mathgate.math.kp.university_calculus.003",
+   "source_id": "SA-V05-0010"
+  },
+  {
+   "query": "计算定积分：积分下限为 0，上限为 pi/2，被积函数为 sin(x)**3 * cos(x)**2，求该定积分的值。",
+   "stage": "K16",
+   "domain": "高等数学（微积分）",
+   "expected_kp": "mathgate.math.kp.university_calculus.006",
+   "source_id": "SA-V05-0011"
+  },
+  {
+   "query": "已知函数 f(x) = 4*x**3 - 5*x**2 + 7*x - 9，求它的导函数 f'(x)。",
+   "stage": "K12",
+   "domain": "导数及其应用",
+   "expected_kp": "mathgate.math.kp.senior_derivatives.001",
+   "source_id": "SA-V05-0012"
+  },
+  {
+   "query": "已知函数 f(x) = (2*x + 5)**4，求它的导函数 f'(x)。",
+   "stage": "K16",
+   "domain": "高等数学（微积分）",
+   "expected_kp": "mathgate.math.kp.university_calculus.003",
+   "source_id": "SA-V05-0013"
+  },
+  {
+   "query": "已知函数 f(x) = (x**2 + 3*x - 1) * ln(x)（定义域 x > 0），求它的导函数 f'(x)。",
+   "stage": "K16",
+   "domain": "高等数学（微积分）",
+   "expected_kp": "mathgate.math.kp.university_calculus.003",
+   "source_id": "SA-V05-0014"
+  },
+  {
+   "query": "计算定积分 ∫_0^1 (4*x**3 - 3*x**2 + 2*x - 1) dx。",
+   "stage": "K16",
+   "domain": "高等数学（微积分）",
+   "expected_kp": "mathgate.math.kp.university_calculus.006",
+   "source_id": "SA-V05-0015"
+  },
+  {
+   "query": "已知函数 f(x) = (2*x**2 + 3)*sqrt(x + 1)，求 f'(x)。",
+   "stage": "K16",
+   "domain": "高等数学（微积分）",
+   "expected_kp": "mathgate.math.kp.university_calculus.003",
+   "source_id": "SA-V05-0016"
+  },
+  {
+   "query": "计算定积分：积分下限为 0，上限为 2，被积函数为 3*x**2 + 4*x + 1，求该定积分的值。",
+   "stage": "K16",
+   "domain": "高等数学（微积分）",
+   "expected_kp": "mathgate.math.kp.university_calculus.006",
+   "source_id": "SA-V05-0017"
+  },
+  {
+   "query": "已知函数 f(x) = 5*x**3 - 4*x**2 + 7*x - 9，求它的导函数 f'(x)。",
+   "stage": "K12",
+   "domain": "导数及其应用",
+   "expected_kp": "mathgate.math.kp.senior_derivatives.001",
+   "source_id": "SA-V05-0018"
+  },
+  {
+   "query": "已知函数 f(x) = (x**2 + 3*x)*exp(x)，求 f(x) 的导函数 f'(x)。",
+   "stage": "K12",
+   "domain": "导数及其应用",
+   "expected_kp": "mathgate.math.kp.senior_derivatives.002",
+   "source_id": "SA-V05-0019"
+  },
+  {
+   "query": "已知函数 f(x) = (x**2 + 1)*exp(3*x)，求 f'(x)。",
+   "stage": "K16",
+   "domain": "高等数学（微积分）",
+   "expected_kp": "mathgate.math.kp.university_calculus.003",
+   "source_id": "SA-V05-0020"
+  }
+ ]
+}
