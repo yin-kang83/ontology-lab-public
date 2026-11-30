@@ -1,0 +1,23 @@
+{
+  "registry_version": "1",
+  "status": "experimental",
+  "ontology_version": "onto-2026.11",
+  "versions": [
+    {
+      "ontology_version": "onto-2026.11",
+      "date": "2026-11-16",
+      "change": "initial T-box：domain_law / knowledge_point / report 三个 schema + 版本注册",
+      "schemas": {
+        "domain_law": "1.0.0",
+        "knowledge_point": "1.0.0",
+        "report": "1.0.0",
+        "corpus": "1.0.0"
+      }
+    }
+  ],
+  "namespaces": [
+    "demo.finance",
+    "demo.tax",
+    "demo.math"
+  ]
+}
