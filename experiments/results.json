@@ -1,0 +1,285 @@
+{
+ "tool": "tools/migrate_from_math_gate.py",
+ "snapshot": "$WORKSPACE\\ontology-lab\\data\\math_gate_snapshot.json",
+ "counts": {
+  "laws": 26,
+  "knowledge_points": 498,
+  "corpus": 20,
+  "reports": 1
+ },
+ "source_counts": {
+  "six_domain_laws": 16,
+  "tax_laws": 10,
+  "knowledge_points": 498
+ },
+ "clean_validation": {
+  "ok": true,
+  "errors": [],
+  "validated_instances": 545
+ },
+ "baseline_flat": {
+  "path": "$WORKSPACE\\ontology-lab\\experiments\\baseline_flat",
+  "files": 4,
+  "counts": {
+   "laws": 26,
+   "knowledge_points": 498,
+   "corpus": 20,
+   "reports": 1
+  },
+  "detectable_defects": 0,
+  "note": "平铺 JSON 无 schema/版本/命名空间/引用约束，也没有校验器 → 结构缺陷无法自动检出（只能人工看）。"
+ },
+ "modeled_defects": {
+  "total": 11,
+  "by_type": {
+   "missing_version": 2,
+   "dangling_ref": 2,
+   "missing_citations": 2,
+   "bad_law_id": 2,
+   "report_missing_ai": 1,
+   "instance_as_schema": 1,
+   "duplicate_id": 1
+  },
+  "by_severity": {
+   "P1": 7,
+   "P0": 4
+  },
+  "detected": 11,
+  "detected_recall": 1.0,
+  "validator_errors": 23,
+  "validation_errors_sample": [
+   {
+    "code": "instance_looks_like_schema",
+    "path": "$WORKSPACE\\ontology-lab\\experiments\\defects\\root\\instances\\knowledge_points\\0000_mathgate_math_kp_primary_integer_arithmetic_000.json:$",
+    "message": "实例含 schema 结构关键字 $schema（实例当 schema）"
+   },
+   {
+    "code": "schema",
+    "path": "$WORKSPACE\\ontology-lab\\experiments\\defects\\root\\instances\\knowledge_points\\0000_mathgate_math_kp_primary_integer_arithmetic_000.json:knowledge_points\\0000_mathgate_math_kp_primary_integer_arithmetic_000.json",
+    "message": "缺少必填字段 ontology_version"
+   },
+   {
+    "code": "schema",
+    "path": "$WORKSPACE\\ontology-lab\\experiments\\defects\\root\\instances\\knowledge_points\\0000_mathgate_math_kp_primary_integer_arithmetic_000.json:knowledge_points\\0000_mathgate_math_kp_primary_integer_arithmetic_000.json",
+    "message": "不允许的额外字段 $schema"
+   },
+   {
+    "code": "version_unknown",
+    "path": "$WORKSPACE\\ontology-lab\\experiments\\defects\\root\\instances\\knowledge_points\\0000_mathgate_math_kp_primary_integer_arithmetic_000.json",
+    "message": "ontology_version None 未在 registry 注册"
+   },
+   {
+    "code": "schema",
+    "path": "$WORKSPACE\\ontology-lab\\experiments\\defects\\root\\instances\\knowledge_points\\0001_mathgate_math_kp_primary_integer_arithmetic_001.json:knowledge_points\\0001_mathgate_math_kp_primary_integer_arithmetic_001.json",
+    "message": "缺少必填字段 ontology_version"
+   }
+  ],
+  "residual_after_fix": 0,
+  "fixed": true
+ },
+ "recall": {
+  "classes": 10,
+  "injected": 20,
+  "detected": 20,
+  "recall": 1.0,
+  "by_class": {
+   "instance_as_schema": {
+    "injected": 2,
+    "detected": 2
+   },
+   "missing_version": {
+    "injected": 2,
+    "detected": 2
+   },
+   "bad_law_id": {
+    "injected": 2,
+    "detected": 2
+   },
+   "dangling_ref": {
+    "injected": 2,
+    "detected": 2
+   },
+   "report_missing_ai": {
+    "injected": 2,
+    "detected": 2
+   },
+   "citation_with_body": {
+    "injected": 2,
+    "detected": 2
+   },
+   "namespace_conflict": {
+    "injected": 2,
+    "detected": 2
+   },
+   "schema_in_instances": {
+    "injected": 2,
+    "detected": 2
+   },
+   "duplicate_id": {
+    "injected": 2,
+    "detected": 2
+   },
+   "schema_version_unregistered": {
+    "injected": 2,
+    "detected": 2
+   }
+  },
+  "class_expected_codes": {
+   "instance_as_schema": "instance_looks_like_schema",
+   "missing_version": "schema",
+   "bad_law_id": "namespace_mismatch",
+   "dangling_ref": "dangling_ref",
+   "report_missing_ai": "schema",
+   "citation_with_body": "schema",
+   "namespace_conflict": "namespace_unregistered",
+   "schema_in_instances": "schema_in_instances",
+   "duplicate_id": "duplicate_id",
+   "schema_version_unregistered": "schema_version_unregistered"
+  }
+ },
+ "retrieval": {
+  "pairs": 20,
+  "A_flat_keyword": {
+   "hit1": 2,
+   "hit3": 2,
+   "hit1_rate": 0.1,
+   "hit3_rate": 0.1
+  },
+  "B_ontology_association": {
+   "hit1": 5,
+   "hit3": 6,
+   "hit1_rate": 0.25,
+   "hit3_rate": 0.3
+  },
+  "note": "小样本 20 对（自研题→应引用知识点）；只评知识点检索，法则检索无适用配对（数学题无财税法关联）。",
+  "details": [
+   {
+    "query_id": "SA-V05-0001",
+    "expected_kp": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+    "rank_a": 4,
+    "rank_b": 3
+   },
+   {
+    "query_id": "SA-V05-0002",
+    "expected_kp": "mathgate.math.kp.senior_trig_identities.007",
+    "rank_a": 165,
+    "rank_b": 1
+   },
+   {
+    "query_id": "SA-V05-0003",
+    "expected_kp": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+    "rank_a": 7,
+    "rank_b": 7
+   },
+   {
+    "query_id": "SA-V05-0004",
+    "expected_kp": "mathgate.math.kp.senior_trig_identities.007",
+    "rank_a": 166,
+    "rank_b": 1
+   },
+   {
+    "query_id": "SA-V05-0005",
+    "expected_kp": "mathgate.math.kp.senior_trig_identities.002",
+    "rank_a": 418,
+    "rank_b": 4
+   },
+   {
+    "query_id": "SA-V05-0006",
+    "expected_kp": "mathgate.math.kp.senior_trig_identities.002",
+    "rank_a": 418,
+    "rank_b": 4
+   },
+   {
+    "query_id": "SA-V05-0007",
+    "expected_kp": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+    "rank_a": 9,
+    "rank_b": 8
+   },
+   {
+    "query_id": "SA-V05-0008",
+    "expected_kp": "mathgate.math.kp.senior_trig_identities.007",
+    "rank_a": 165,
+    "rank_b": 1
+   },
+   {
+    "query_id": "SA-V05-0009",
+    "expected_kp": "mathgate.math.kp.junior_real_algebraic_expressions.005",
+    "rank_a": 7,
+    "rank_b": 7
+   },
+   {
+    "query_id": "SA-V05-0010",
+    "expected_kp": "mathgate.math.kp.university_calculus.003",
+    "rank_a": 116,
+    "rank_b": 5
+   },
+   {
+    "query_id": "SA-V05-0011",
+    "expected_kp": "mathgate.math.kp.university_calculus.006",
+    "rank_a": 21,
+    "rank_b": 4
+   },
+   {
+    "query_id": "SA-V05-0012",
+    "expected_kp": "mathgate.math.kp.senior_derivatives.001",
+    "rank_a": 1,
+    "rank_b": 1
+   },
+   {
+    "query_id": "SA-V05-0013",
+    "expected_kp": "mathgate.math.kp.university_calculus.003",
+    "rank_a": 94,
+    "rank_b": 5
+   },
+   {
+    "query_id": "SA-V05-0014",
+    "expected_kp": "mathgate.math.kp.university_calculus.003",
+    "rank_a": 98,
+    "rank_b": 6
+   },
+   {
+    "query_id": "SA-V05-0015",
+    "expected_kp": "mathgate.math.kp.university_calculus.006",
+    "rank_a": 11,
+    "rank_b": 5
+   },
+   {
+    "query_id": "SA-V05-0016",
+    "expected_kp": "mathgate.math.kp.university_calculus.003",
+    "rank_a": 140,
+    "rank_b": 5
+   },
+   {
+    "query_id": "SA-V05-0017",
+    "expected_kp": "mathgate.math.kp.university_calculus.006",
+    "rank_a": 12,
+    "rank_b": 4
+   },
+   {
+    "query_id": "SA-V05-0018",
+    "expected_kp": "mathgate.math.kp.senior_derivatives.001",
+    "rank_a": 1,
+    "rank_b": 1
+   },
+   {
+    "query_id": "SA-V05-0019",
+    "expected_kp": "mathgate.math.kp.senior_derivatives.002",
+    "rank_a": 48,
+    "rank_b": 4
+   },
+   {
+    "query_id": "SA-V05-0020",
+    "expected_kp": "mathgate.math.kp.university_calculus.003",
+    "rank_a": 116,
+    "rank_b": 5
+   }
+  ]
+ },
+ "conclusions": {
+  "defect_detection": "建模后校验器检出 11/11 个人为注入的迁移缺口缺陷；修复后残余 0；基线平铺 JSON 无可自动检出能力。",
+  "recall": "植入 10 类×2 例 = 20 例，校验器检出 20 例（recall=1.0）。",
+  "retrieval": "20 对配对：A 平铺关键词 Hit@1=0.1、Hit@3=0.1；B 本体关联 Hit@1=0.25、Hit@3=0.3。",
+  "unchanged": "数学正确性/知识覆盖/判定权不会因建模而改变：本实验只验证结构一致性与可校验性。",
+  "boundary": "实验性、非生产；不宣称标准符合性；小样本（26 法则/498 知识点/20 对）不作总体外推。"
+ }
+}
