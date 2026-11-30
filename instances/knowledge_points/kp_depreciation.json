@@ -1,0 +1,18 @@
+{
+  "id": "demo.finance.kp.depreciation",
+  "namespace": "demo.finance",
+  "ontology_version": "onto-2026.11",
+  "stage": "K16",
+  "domain": "finance",
+  "concept_definition": "折旧是把可折旧金额在预计使用年限内系统分摊的会计处理概念（合成示例说明）。",
+  "prerequisites": [],
+  "laws": [
+    "demo.finance.law.depreciation"
+  ],
+  "version": "1.0.0",
+  "synthetic": true,
+  "ontology_ref": {
+    "id": "knowledge_point",
+    "version": "1.0.0"
+  }
+}
