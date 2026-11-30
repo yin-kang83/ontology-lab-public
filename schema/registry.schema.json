@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ontology-lab/registry.schema.json",
+  "title": "ontology registry (T-box 注册表)",
+  "description": "P0 治理：registry 结构/版本/schema 版本注册强制校验。",
+  "type": "object",
+  "required": ["registry_version", "status", "ontology_version", "versions", "namespaces"],
+  "additionalProperties": true,
+  "properties": {
+    "registry_version": {"type": "string", "pattern": "^[0-9]+$"},
+    "status": {"enum": ["experimental", "stable", "deprecated"]},
+    "ontology_version": {"type": "string", "pattern": "^onto-[0-9]{4}\\.[0-9]{2}(\\.[0-9]+)?$"},
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["ontology_version", "date", "schemas"],
+        "additionalProperties": true,
+        "properties": {
+          "ontology_version": {"type": "string", "pattern": "^onto-[0-9]{4}\\.[0-9]{2}(\\.[0-9]+)?$"},
+          "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+          "change": {"type": "string"},
+          "schemas": {
+            "type": "object",
+            "required": ["domain_law", "knowledge_point", "report", "corpus"],
+            "additionalProperties": false,
+            "properties": {
+              "domain_law": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+              "knowledge_point": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+              "report": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+              "corpus": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+            }
+          }
+        }
+      }
+    },
+    "namespaces": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}
