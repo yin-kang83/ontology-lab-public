@@ -1,0 +1,38 @@
+{
+  "law_id": "demo.tax.law.bracket_tax",
+  "namespace": "demo.tax",
+  "ontology_version": "onto-2026.11",
+  "formula": "tax = sum(taxable_income_in_bracket_i * rate_i)",
+  "params": [
+    {
+      "name": "taxable_income_in_bracket",
+      "type": "list",
+      "unit": "currency",
+      "required": true
+    },
+    {
+      "name": "rate",
+      "type": "list",
+      "unit": "ratio",
+      "required": true
+    }
+  ],
+  "evidence_level": "C",
+  "conditions": [
+    "合成税率表示例",
+    "仅演示结构，不构成税务意见"
+  ],
+  "citations": [
+    {
+      "title": "ontology-lab 合成示例（非标准/非教材）",
+      "issuer": "ontology-lab experiment",
+      "url": "https://example.invalid/synthetic/bracket-tax"
+    }
+  ],
+  "synthetic": true,
+  "notes": "合成实验数据；税率/级距为演示占位，不代表任何真实税制。",
+  "ontology_ref": {
+    "id": "domain_law",
+    "version": "1.0.0"
+  }
+}
