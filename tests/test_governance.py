@@ -243,6 +243,37 @@ def test_health_metrics_stale_version_refs(tmp_path):
     assert semantic["stale_version_ref_ratio"] > 0
 
 
+# 健康度必须按 registry 当前版本计算，不能绑定 versions[0]（历史最早的一版）
+def test_health_metrics_uses_current_version_not_first(tmp_path):
+    repo = copy_repo(tmp_path)
+
+    def add_history(p):
+        current = p["versions"][0]
+        old = dict(current)
+        old.update({"ontology_version": "onto-2025.01", "date": "2025-01-01",
+                    "schemas": {k: "0.9.0" for k in
+                                ("domain_law", "knowledge_point", "report", "corpus")}})
+        p["versions"] = [old, current]          # 历史版本排在当前版本之前
+
+    patch_json(repo / "schema/registry.json", add_history)
+    semantic = health_metrics.compute(repo)["dimensions"]["semantic"]
+    # 全部实例都指向当前版本 -> 不该有任何 stale
+    assert semantic["stale_version_ref_count"] == 0
+    assert semantic["stale_version_ref_ratio"] == 0.0
+    assert semantic["version_ref_consistency"] == 1.0
+    # 与校验器结论一致
+    assert validate_repo(repo)["ok"] is True
+
+    # 只有真正钉在旧版本的实例才算 stale
+    patch_json(repo / "instances/laws/law_wacc.json",
+               lambda p: p["ontology_ref"].update(version="0.9.0"))
+    semantic = health_metrics.compute(repo)["dimensions"]["semantic"]
+    assert semantic["stale_version_ref_count"] == 1
+    assert semantic["version_ref_consistency"] < 1.0
+    codes = {e["code"] for e in validate_repo(repo)["errors"]}
+    assert "ontology_ref_version_mismatch" in codes
+
+
 def test_validator_detects_version_not_in_registry_history(tmp_path):
     repo = copy_repo(tmp_path)
     patch_json(repo / "instances/knowledge_points/kp_wacc.json",

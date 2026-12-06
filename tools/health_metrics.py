@@ -127,9 +127,14 @@ def compute(root: Path = ROOT) -> dict:
     root = Path(root)
     registry = load_json(root / SCHEMA_DIR / REGISTRY_NAME)
     current = registry.get("ontology_version") if isinstance(registry, dict) else None
-    registered = ((registry.get("versions") or [{}])[0].get("schemas") or {}) if isinstance(registry, dict) else {}
+    versions = (registry.get("versions") or []) if isinstance(registry, dict) else []
+    # 当前版本注册的 schema 版本：必须按 registry.ontology_version 定位，
+    # 不能用 versions[0]——那是历史最早的一版，registry 一旦有历史就会把
+    # 全部实例误判成 stale（与 validate_instances 的结论矛盾）。
+    version_map = {entry.get("ontology_version"): entry for entry in versions if isinstance(entry, dict)}
+    registered = ((version_map.get(current) or {}).get("schemas") or {})
     registered_history: dict[str, set[str]] = {}
-    for entry in (registry.get("versions") or []) if isinstance(registry, dict) else []:
+    for entry in versions:
         for schema_id, version in ((entry or {}).get("schemas") or {}).items():
             registered_history.setdefault(schema_id, set()).add(version)
     # 结构：schema 属性数
